@@ -1,8 +1,8 @@
 > UI вже підключено до backend. Див. [поточний стан інтеграції](UI_INTEGRATION_STATUS.md). Файл UI_INTEGRATION.patch — попередня пропозиція; повторно застосовувати його не потрібно.
 
-# Backend Quiz Master
+# Підключення WinForms до backend Quiz Master
 
-Backend винесений у **Backend/Domain** і **Backend/Services** та не посилається на WinForms. Файли **Forms/*.Designer.cs**, **.resx** і **UI/** не змінювалися. Пропозиція окремого підключення до форм — у **docs/UI_INTEGRATION.patch**.
+Backend знаходиться у **Backend/Domain** і **Backend/Services** та не посилається на WinForms. Форми вже підключені до цих сервісів. Нижче описано контракт між готовою логікою та інтерфейсом; актуалізовано 09.12.2026.
 
 ## Класи
 
@@ -24,8 +24,8 @@ var bank = QuestionBank.Load(QuestionBank.DefaultFilePath);
 var session = new QuizSession(bank);
 var rules = new QuizOptions
 {
-    ShuffleQuestions = setup.ShuffleQuestions,
-    ShuffleAnswers = setup.ShuffleAnswers
+    ShuffleQuestions = setup.ShuffleEnabled,
+    ShuffleAnswers = setup.ShuffleEnabled
 };
 var sessionId = session.Start(new QuizRequest(
     playerName,
@@ -85,15 +85,15 @@ var sorted = await store.GetSortedAsync(QuizCategory.Programming);
 
 Повторний SessionId або interrupted-результат повертають false. Відсутній чи порожній файл читається як порожній список. Пошкоджений JSON повертає порожній список і LeaderboardLoadResult.Warning; перед наступним записом оригінал копіюється у файл *.corrupt-<timestamp>.bak.
 
-## Що підключати у формах
+## Як підключені форми
 
 - **MainMenuForm:** один раз завантажити QuestionBank і створити LeaderboardStore; перевіряти ім’я; передавати сервіси в QuizForm і LeaderboardForm.
-- **GameSetupForm:** змін не потрібно. Вона вже повертає українські назви категорій/складності й прапорці shuffle. У MainMenuForm мапити назви через QuizCatalog.ParseCategory та ParseDifficulty.
-- **QuizForm:** замінити одне демонстраційне питання на state.CurrentQuestion; зберігати Answer.Id у Tag кнопки, а не виводити ID з A–D; показувати номер, час, бали, життя й серії зі QuizState; підсвічувати LastAnswer.CorrectAnswerId; викликати NextQuestion зі збереженим токеном. Вихід викликає Interrupt і не відкриває успішний результат.
-- **ResultsForm:** приймати QuizResult; замінити 820, 8/10, 80% і серію 5 його полями; показати причину завершення. Зіграти ще може лишитися DialogResult.Retry, оскільки MainMenuForm вже перезапускає налаштування.
-- **LeaderboardForm:** видалити demoRows; отримувати записи зі Store, сортувати за балами/точністю/датою, фільтрувати вибрану категорію та заповнювати ті самі колонки. Приховати підпис демо; порожній стан показувати через наявний lblEmptyState.
+- **GameSetupForm:** повертає SelectedCategory, SelectedDifficulty та ShuffleEnabled. Одна кнопка btnShuffle змінює обидва параметри перемішування. MainMenuForm зіставляє назви через QuizCatalog.ParseCategory та ParseDifficulty.
+- **QuizForm:** отримує state.CurrentQuestion, записує Answer.Id у Tag кнопки та передає SessionId, QuestionToken і AnswerId у SubmitAnswer. RefreshState показує статистику й результат відповіді. ClosingSession запитує підтвердження виходу та призупиняє час на період діалогу.
+- **ResultsForm:** приймає QuizResult і показує його поля. Для LivesExhausted змінює заголовок, колір, іконку та текст повторної спроби. DialogResult.Retry повертає MainMenuForm до налаштувань нової гри.
+- **LeaderboardForm:** завантажує LoadAsync, фільтрує Records за категорією, сортує за балами, точністю та датою. Показує lblEmptyState, якщо записів немає, та попередження під час помилки читання.
 
-Зміни code-behind для форм запропоновані окремо в **UI_INTEGRATION.patch**. Не потрібно редагувати .Designer.cs, .resx або файли UI/.
+Файл **UI_INTEGRATION.patch** збережено як історичну пропозицію. Повторно застосовувати його до інтегрованих форм не потрібно. Код обробників знаходиться у Forms/*.cs, спільне оформлення й переходи — у UI/.
 
 ## Перевірка
 
@@ -105,5 +105,3 @@ LR2_QuizMaster.Tests — тестовий harness без зовнішніх NuGe
 dotnet build .\LR2_QuizMaster\LR2_QuizMaster.csproj
 dotnet run --project .\LR2_QuizMaster.Tests\LR2_QuizMaster.Tests.csproj
 ~~~
-
-
