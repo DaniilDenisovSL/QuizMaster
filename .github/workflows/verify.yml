@@ -1,0 +1,28 @@
+name: Verify Quiz Master
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build solution
+        run: dotnet build LR2_QuizMaster.slnx --configuration Release
+      - name: Backend and regression scenarios
+        run: dotnet run --project LR2_QuizMaster.Tests --configuration Release --no-build
+      - name: Validate question data
+        run: dotnet run --project LR2_QuizMaster.UiTests --configuration Release --no-build -- artifacts/data --data-audit
+      - name: Preserve verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-results
+          path: artifacts
+          if-no-files-found: ignore
