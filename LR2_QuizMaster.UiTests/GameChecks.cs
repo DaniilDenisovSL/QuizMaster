@@ -51,13 +51,24 @@ internal static class GameChecks
     {
         using var setup = new GameSetupForm { ShowInTaskbar = false };
         setup.Show(); await Task.Delay(260);
-        Assert(!All(setup).Any(c => c is CheckBox || c is RadioButton), "shuffle controls really removed");
+        Assert(!All(setup).Any(c => c is CheckBox || c is RadioButton), "no legacy shuffle checkboxes");
+        var categories = new[] { "Games", "Programming", "Sport", "Movies", "General" }
+            .Select(name => Find<QuizButton>(setup, "btn" + name)).ToArray();
+        Assert(categories.Single(b => b.Selected).Text == setup.SelectedCategory, "default category selection");
+        foreach (var button in categories)
+        {
+            button.PerformClick();
+            Assert(categories.Single(b => b.Selected) == button && setup.SelectedCategory == button.Text,
+                "only chosen category has the selected state");
+        }
+        var difficulties = new[] { "Easy", "Hard", "Medium" }
+            .Select(name => Find<QuizButton>(setup, "btn" + name)).ToArray();
         foreach (string level in new[] { "Easy", "Hard", "Medium" })
         {
             var button = Find<QuizButton>(setup, "btn" + level); button.PerformClick();
             Assert(setup.SelectedDifficulty == button.Text && button.Selected, "difficulty selection");
             Assert(!string.IsNullOrEmpty(button.Description) && !string.IsNullOrEmpty(button.AccessibleDescription), "description and tooltip content");
-            Assert(All(setup).OfType<QuizButton>().Count(b => b.Selected) == 1, "one selected difficulty");
+            Assert(difficulties.Count(b => b.Selected) == 1, "one selected difficulty");
         }
         Capture(setup, "01-setup.png");
         if (!requireFocus)
