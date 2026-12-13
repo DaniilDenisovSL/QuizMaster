@@ -73,6 +73,23 @@ internal static class LayoutChecks
             Assert(Find<Label>(form,"lblEmptyState").Visible,"entirely empty store works");
             CheckTable(form); form.Close();
         }
+        var warningPath = Path.Combine(output, Guid.NewGuid().ToString("N"), "records.json");
+        var warningStore = new LeaderboardStore(warningPath);
+        await warningStore.SaveAsync(new QuizResult(Guid.NewGuid(), "Перевірка", QuizCategory.Movies, Difficulty.Easy,
+            800, 8, 10, 10, .8, 4, GameEndReason.Completed, DateTimeOffset.UtcNow));
+        var entries = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(warningPath))!.AsArray();
+        entries.Add(entries[0]!.DeepClone());
+        await File.WriteAllTextAsync(warningPath, entries.ToJsonString());
+        using (var form = new LeaderboardForm(warningStore) { ShowInTaskbar = false })
+        {
+            form.Show();
+            var status = Find<Label>(form, "lblDemoData");
+            for (int i = 0; i < 200 && !status.Text.Contains("резервну копію"); i++) await Task.Delay(20);
+            Assert(Find<DataGridView>(form, "dgvLeaderboard").Rows.Count == 1, "valid record remains visible alongside duplicate warning");
+            Assert(status.Text.StartsWith("Не всі рекорди завантажено"), "partial load gets a precise warning");
+            Assert(status.Text.Contains("резервну копію"), "warning explains backup");
+            form.Close();
+        }
         using var parent=new GameSetupForm { ShowInTaskbar=false };
         parent.Show(); await Task.Delay(230);
         WindowPresentation.ToggleFullScreen(parent);
