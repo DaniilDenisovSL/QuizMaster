@@ -61,7 +61,7 @@ public partial class LeaderboardForm : Form
             lblEmptyState.Visible = records.Length == 0;
             if (lblEmptyState.Visible) lblEmptyState.BringToFront();
             lblDemoData.Text = loaded.Warning == null ? $"Збережених результатів: {records.Length}" :
-                "Файл рекордів пошкоджений. Після нової гри буде збережено резервну копію.";
+                "Не всі рекорди завантажено. Під час наступного збереження буде створено резервну копію.";
             lblDemoData.ForeColor = loaded.Warning == null ? Color.FromArgb(170, 182, 204) : Color.FromArgb(239, 153, 166);
         }
         catch (OperationCanceledException) { }

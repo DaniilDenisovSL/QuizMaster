@@ -21,20 +21,25 @@ public partial class GameSetupForm : Form
         var rules = new QuizOptions();
         lblRules.Text = $"{rules.QuestionCount} питань · {rules.TimePerQuestion.TotalSeconds:0} с · {rules.StartingLives} життя";
         var buttons = new[] { btnGames, btnProgramming, btnSport, btnMovies, btnGeneral };
+        void SelectCategory(QuizButton selected)
+        {
+            SelectedCategory = selected.Text;
+            lblSelection.Text = $"Обрано: {SelectedCategory}";
+            foreach (var item in buttons)
+            {
+                item.Selected = item == selected;
+                item.BackColor = item.Selected ? Color.FromArgb(109, 94, 245) : Color.FromArgb(27, 38, 59);
+            }
+        }
         string[] categoryTips = ["Персонажі, консолі та історія відеоігор.", "Мови, алгоритми й основи розробки.", "Правила, змагання та спортивні факти.", "Герої, режисери й відомі кінострічки.", "Наука, географія та світ навколо нас."];
         for (int i = 0; i < buttons.Length; i++)
         {
             var button = buttons[i];
             tips.SetToolTip(button, categoryTips[i]);
             button.AccessibleDescription = categoryTips[i];
-            button.Click += (_, _) =>
-            {
-                SelectedCategory = button.Text;
-                lblSelection.Text = $"Обрано: {SelectedCategory}";
-                foreach (var item in buttons) item.BackColor = Color.FromArgb(27, 38, 59);
-                button.BackColor = Color.FromArgb(109, 94, 245);
-            };
+            button.Click += (_, _) => SelectCategory(button);
         }
+        SelectCategory(btnProgramming);
         var levels = new[] { btnEasy, btnMedium, btnHard };
         string[] levelTips = ["Базові факти та знайомі теми. Добре для першої спроби.", "Більше деталей і запитань на уважність. Для тих, хто вже знайомий із темою.", "Рідкісні факти й тонкощі теми. Для впевнених знавців."];
         for (int i = 0; i < levels.Length; i++)
