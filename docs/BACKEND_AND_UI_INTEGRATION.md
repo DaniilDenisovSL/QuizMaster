@@ -105,3 +105,5 @@ LR2_QuizMaster.Tests — тестовий harness без зовнішніх NuGe
 dotnet build .\LR2_QuizMaster\LR2_QuizMaster.csproj
 dotnet run --project .\LR2_QuizMaster.Tests\LR2_QuizMaster.Tests.csproj
 ~~~
+
+Перед редагуванням `questions.json` перегляньте [формат записів і кроки перевірки банку запитань](QUESTION_BANK.md).
